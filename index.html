@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0e0d0c">
+  <title>Daily Tracker</title>
+  <!-- Installable app (PWA): name, icons and colors for the phone's home screen -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Left sidebar (laptop). Hidden on phones. -->
+    <aside class="sidebar">
+      <div class="brand">
+        <!-- Product mark: a lane of three segments, two done -->
+        <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="1" y="7" width="5" height="6" rx="1.5" fill="#4a9eff" />
+          <rect x="7.5" y="7" width="5" height="6" rx="1.5" fill="#4a9eff" />
+          <rect x="14" y="7" width="5" height="6" rx="1.5" fill="#4a4744" />
+        </svg>
+        <span class="brand-name">Daily Tracker</span>
+      </div>
+      <nav id="sidebar-nav" class="sidebar-nav" aria-label="Navegación"></nav>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="brand brand-compact">
+          <svg class="brand-mark" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="1" y="7" width="5" height="6" rx="1.5" fill="#4a9eff" />
+            <rect x="7.5" y="7" width="5" height="6" rx="1.5" fill="#4a9eff" />
+            <rect x="14" y="7" width="5" height="6" rx="1.5" fill="#4a4744" />
+          </svg>
+          <span class="brand-name">Daily Tracker</span>
+        </div>
+        <p id="topbar-date" class="topbar-date"></p>
+        <p id="topbar-count" class="topbar-count"></p>
+      </header>
+
+      <!-- Horizontal tabs (phone). Hidden on laptops. -->
+      <nav id="mobile-nav" class="mobile-nav" aria-label="Navegación"></nav>
+
+      <!-- The selected screen is drawn here by js/app.js -->
+      <main id="content" class="content"></main>
+    </div>
+  </div>
+
+  <!-- type="module" lets us use import/export between JS files -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
