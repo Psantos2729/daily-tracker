@@ -37,6 +37,51 @@ export const SECTION_ICONS = {
     label: "Diana",
     svg: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   },
+  // NUEVOS ICONOS (Plan 60 días)
+  briefcase: {
+    label: "Maletín",
+    svg: '<path d="M8 4h8a1 1 0 0 1 1 1v2h4a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4V5a1 1 0 0 1 1-1z"/><path d="M9 4v2h6V4"/><circle cx="12" cy="14" r="1.2"/>',
+  },
+  calculator: {
+    label: "Calculadora",
+    svg: '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="M8 7h8M8 10h8M8 13h8M8 16h8M5 7h2M5 10h2M5 13h2M5 16h2M5 19h14"/>',
+  },
+  graduation: {
+    label: "Graduación",
+    svg: '<path d="M3 8l9-4.5 9 4.5v2l-9 4-9-4z"/><path d="M6 10v8h12v-8"/><path d="M12 16v4M10 20h4"/>',
+  },
+  brain: {
+    label: "Cerebro",
+    svg: '<path d="M7 8c-1 1-1 3 0 4m10 0c1-1 1-3 0-4M7 8c0-2 1-3 2-3M17 8c0-2-1-3-2-3M9 5h6v2H9z"/><path d="M12 7c2 1 4 2 4 4v5H8v-5c0-2 2-3 4-4"/>',
+  },
+  sparkles: {
+    label: "Brillo",
+    svg: '<path d="M12 2l1.5 3.5 3.5 1.5-3.5 1.5L12 12l-1.5-3.5-3.5-1.5 3.5-1.5L12 2M4 11l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2M18 14l1 2 2 1-2 1-1 2-1-2-2-1 2-1 1-2"/>',
+  },
+  award: {
+    label: "Premio",
+    svg: '<path d="M9 3h6v2H9z"/><path d="M8 5h8c1 0 2 1 2 2v6c0 1-1 2-2 2H8c-1 0-2-1-2-2V7c0-1 1-2 2-2z"/><path d="M5 13l-2 4h2M19 13l2 4h-2M12 13v4M10 17h4"/>',
+  },
+  lightbulb: {
+    label: "Idea",
+    svg: '<path d="M9.5 6c-1.5 1.5-2 3.5-1.5 5 .5 1.5 2 2.5 3.5 2.5s3-1 3.5-2.5c.5-1.5 0-3.5-1.5-5M12 13.5v2.5M10 17h4M11 20h2"/>',
+  },
+  users: {
+    label: "Gente",
+    svg: '<circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M5 14c0-1.5 1.5-3 3-3h2c1.5 0 3 1.5 3 3v3H5v-3z"/><path d="M13 14c0-1.5 1.5-3 3-3h2c1.5 0 3 1.5 3 3v3h-8v-3z"/>',
+  },
+  "message-circle": {
+    label: "Mensaje",
+    svg: '<path d="M12 2c5.5 0 10 3.5 10 8s-4.5 8-10 8c-1 0-2-.1-3-.3l-4 2.2 1.5-3.7C4 14.5 2 11.5 2 10c0-4.5 4.5-8 10-8z"/><path d="M7 10h1M11 10h1M15 10h1"/>',
+  },
+  atom: {
+    label: "Átomo",
+    svg: '<circle cx="12" cy="12" r="8"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(0 12 12)"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="8" ry="3" transform="rotate(120 12 12)"/><circle cx="12" cy="12" r="1.5"/>',
+  },
+  mask: {
+    label: "Máscara",
+    svg: '<path d="M3 9c0-2 2-4 4-4h10c2 0 4 2 4 4 0 0 0 4-2 6-2 2-4 3-6 3s-4-1-6-3c-2-2-2-6-2-6z"/><circle cx="8" cy="11" r="1.5"/><circle cx="16" cy="11" r="1.5"/>',
+  },
 };
 
 // Small interface icons (buttons in the editor)
@@ -65,6 +110,13 @@ export const SECTION_COLORS = {
   red: { label: "Rojo", hex: "#f0625a" },
   sky: { label: "Celeste", hex: "#6cc9f5" },
   sand: { label: "Arena", hex: "#cdab80" },
+  // NUEVOS COLORES (Plan 60 días)
+  purple: { label: "Púrpura", hex: "#c677d9" },
+  gray: { label: "Gris", hex: "#9db3c6" },
+  cyan: { label: "Cian", hex: "#4dd9ff" },
+  indigo: { label: "Índigo", hex: "#6b5edb" },
+  lime: { label: "Lima", hex: "#a5d820" },
+  yellow: { label: "Amarillo", hex: "#ffd166" },
 };
 
 export function getSectionColor(section) {

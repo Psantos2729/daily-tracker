@@ -11,6 +11,7 @@ import { getSectionColor, createIcon } from "./icons.js";
 import { getValuesByLabel } from "./dayReset.js";
 import { getDayTotals } from "./habitsView.js";
 import { setJournalDate } from "./journalView.js";
+import { getAllGameStats, openGame } from "./games.js";
 
 const DAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
@@ -289,6 +290,7 @@ export function renderOverviewView(container, data, actions, openTab) {
     createSectionList(data, summary),
     createFieldList(summary),
     createWorkoutList(summary),
+    createGameList(data, dates, openTab),
     createTaskList(data, summary),
     createJournalList(summary, dates, openTab)
   );
@@ -553,6 +555,38 @@ function createWorkoutList(summary) {
   line.className = "overview-big-line";
   line.textContent = entries.map(([routine, count]) => `${routine} ${count}`).join(" · ");
   block.appendChild(line);
+  return block;
+}
+
+// One row per brain game played: "4 partidas · promedio 78% · mejor 90% · nivel 3".
+// Tapping a row opens the game.
+function createGameList(data, dates, openTab) {
+  const block = createBlock("Juegos cognitivos");
+  const games = getAllGameStats(data, dates);
+  if (games.length === 0) {
+    block.appendChild(createEmpty("Ningún juego en este período."));
+    return block;
+  }
+  const list = document.createElement("ul");
+  list.className = "overview-list";
+  for (const { game, name, stats } of games) {
+    const item = document.createElement("li");
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "overview-game";
+    const title = document.createElement("span");
+    title.className = "overview-strong";
+    title.textContent = name;
+    const detail = document.createElement("span");
+    detail.className = "overview-muted";
+    const played = stats.sessions === 1 ? "1 partida" : `${stats.sessions} partidas`;
+    detail.textContent = `${played} · promedio ${stats.average}% · mejor ${stats.best}% · nivel ${stats.level}`;
+    button.append(title, detail);
+    button.addEventListener("click", () => openGame(game, openTab));
+    item.appendChild(button);
+    list.appendChild(item);
+  }
+  block.appendChild(list);
   return block;
 }
 

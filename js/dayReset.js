@@ -1,6 +1,7 @@
 // dayReset.js — starts a new day: saves the old day in history and clears the checks
 
 import { getTodayString, toDateString } from "./storage.js";
+import { getGamesHistoryRecord } from "./games.js";
 import {
   getPercent, getPoints, getMaxPoints, getDayEarned, getDayPossible, getDailyGoal,
   hasWorkout, getWorkout, getChosenRoutine,
@@ -80,6 +81,9 @@ function createDayRecord(data) {
     }
   }
 
+  // Brain games played that day: the best session of each, e.g. { kims: { score: 90, … }, stroop: {…} }
+  const cognitiveGames = getGamesHistoryRecord(data, data.today.date);
+
   // Same numbers as the "Hoy" panel showed: activities + "Entrenamiento", in points
   const earned = getDayEarned(data.sections, data.today);
   const possible = getDayPossible(data.sections);
@@ -91,6 +95,7 @@ function createDayRecord(data) {
     items: items,
     workouts: workouts,
     tasks: tasks,
+    cognitiveGames: cognitiveGames,
   };
 }
 

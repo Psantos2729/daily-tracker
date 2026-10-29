@@ -9,8 +9,9 @@ import {
 import { getSectionColor, createIcon } from "./icons.js";
 import { getUrgentTasks, getTasksForToday, createTaskRow } from "./tasksView.js";
 import { setJournalDate, countWords, formatWords } from "./journalView.js";
-import { getTodayString } from "./storage.js";
+import { getTodayString, parseDate } from "./storage.js";
 import { getImproveNames } from "./habitsView.js";
+import { isGameActivity, createActivityGameRow } from "./games.js";
 
 const USER_NAME = "Paolo";
 
@@ -86,6 +87,32 @@ function createJournalLine(journal, openTab) {
     openTab("journal");
   });
   return button;
+}
+
+// "Plan 60 días · Día 3 de 60 · Semana 1: Setup de app, hábitos base".
+// Returns null when there is no plan or today is outside it.
+function createPlanLine(plan) {
+  if (!plan) {
+    return null;
+  }
+  const dayMs = 24 * 60 * 60 * 1000;
+  const start = parseDate(plan.startDate);
+  // Math.round: a day with a daylight-saving change is not exactly 24 h
+  const totalDays = Math.round((parseDate(plan.endDate) - start) / dayMs) + 1;
+  const day = Math.round((parseDate(getTodayString()) - start) / dayMs) + 1;
+  if (day < 1 || day > totalDays) {
+    return null;
+  }
+  const week = Math.ceil(day / 7);
+  const milestone = (plan.milestones || []).find((m) => m.week === week);
+
+  const line = document.createElement("p");
+  line.className = "day-improve";
+  line.textContent = `Plan ${totalDays} días · Día ${day} de ${totalDays} · Semana ${week}`;
+  if (milestone) {
+    line.textContent += `: ${milestone.focus}`;
+  }
+  return line;
 }
 
 // "Meta: 14 · Cumplida" or "Te faltan 3 para la meta"
@@ -184,6 +211,10 @@ export function renderTodayView(container, data, actions, openSection) {
     line.textContent = `Esta semana mejorar: ${improve.join(", ")}`;
     dayPanel.appendChild(line);
   }
+  const planLine = createPlanLine(data.plan);
+  if (planLine) {
+    dayPanel.appendChild(planLine);
+  }
   dayPanel.appendChild(createJournalLine(data.journal, openSection));
 
   // ----- One panel per section -----
@@ -191,13 +222,14 @@ export function renderTodayView(container, data, actions, openSection) {
   columns.className = "section-columns";
 
   for (const section of sections) {
-    columns.appendChild(createSectionPanel(section, today, actions, openSection));
+    columns.appendChild(createSectionPanel(section, data, actions, openSection));
   }
 
   container.append(head, dayPanel, columns);
 }
 
-function createSectionPanel(section, today, actions, openSection) {
+function createSectionPanel(section, data, actions, openSection) {
+  const today = data.today;
   const panel = document.createElement("section");
   panel.className = "panel panel-section";
   panel.style.setProperty("--section", getSectionColor(section)); // tints the panel and its checks
@@ -252,6 +284,11 @@ function createSectionPanel(section, today, actions, openSection) {
   }
 
   for (const activity of section.activities) {
+    // "Kim's Game · Nivel 2 · 90%": opens the game instead of checking it
+    if (isGameActivity(activity)) {
+      list.appendChild(createActivityGameRow(activity, data, openSection));
+      continue;
+    }
     const row = document.createElement("li");
     row.className = "row";
     if (isActivityFull(activity, today)) {

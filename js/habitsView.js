@@ -8,6 +8,7 @@ import {
   hasWorkout, isWorkoutDone, createSectionIcon,
 } from "./components.js";
 import { getSectionColor, createIcon } from "./icons.js";
+import { isGameActivity, getGameStats } from "./games.js";
 
 const DAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
@@ -353,6 +354,15 @@ function createRowName(text) {
   return th;
 }
 
+// Under a game's name: "Nivel 3 · mejor 85%" this week, or "Sin jugar"
+function createGameWeekLine(data, activity, days) {
+  const stats = getGameStats(data, activity.game, days);
+  const line = document.createElement("span");
+  line.className = "habit-game-line";
+  line.textContent = stats === null ? "Sin jugar" : `Nivel ${stats.level} · mejor ${stats.best}%`;
+  return line;
+}
+
 function createActivityRow(data, days, section, activity, color, week, monday, actions) {
   const today = getTodayString();
   const row = document.createElement("tr");
@@ -360,7 +370,11 @@ function createActivityRow(data, days, section, activity, color, week, monday, a
   if (isImprove) {
     row.className = "is-improve";
   }
-  row.appendChild(createRowName(activity.name));
+  const name = createRowName(activity.name);
+  if (isGameActivity(activity)) {
+    name.appendChild(createGameWeekLine(data, activity, days));
+  }
+  row.appendChild(name);
 
   let weekTotal = 0;
   for (const date of days) {

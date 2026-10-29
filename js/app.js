@@ -8,13 +8,17 @@ import { renderOverviewView } from "./overviewView.js";
 import { renderTodayView } from "./todayView.js";
 import { renderSectionView } from "./sectionView.js";
 import { renderEditView, setOpenSection } from "./editView.js";
+import { renderKimsGameView } from "./kimsGameView.js";
+import { renderStroopView } from "./stroopView.js";
+import { renderNbackView } from "./nbackView.js";
 import { countDayItems, countDayDone, createSectionIcon } from "./components.js";
 import { startNewDayIfNeeded } from "./dayReset.js";
+import { mountTimer } from "./pomodoroTimer.js";
 
 // Everything the app needs to remember while it is open
 const state = {
   data: loadData(),
-  currentTab: "today", // "today", "habits", "overview", "journal", "history", "settings", or a section id
+  currentTab: "today", // "today", "habits", "overview", "journal", "history", "settings", "kims", "stroop", "nback", or a section id
 };
 
 // Functions the views use to save changes and redraw the screen.
@@ -23,6 +27,7 @@ const actions = {
   save: () => saveData(state.data),
   render: (flash) => render(flash),
   refreshNav: () => renderNav(), // redraw only the navigation (keeps the cursor in inputs)
+  openTab: (tabId) => openTab(tabId),
   openEditor: (sectionId) => {
     setOpenSection(sectionId);
     openTab("settings");
@@ -44,6 +49,7 @@ const sidebarNav = document.getElementById("sidebar-nav");
 const mobileNav = document.getElementById("mobile-nav");
 const topbarDate = document.getElementById("topbar-date");
 const topbarCount = document.getElementById("topbar-count");
+const timerContainer = document.getElementById("timer-container");
 const content = document.getElementById("content");
 
 function openTab(tabId) {
@@ -56,8 +62,12 @@ function openTab(tabId) {
 // ---------- Direct addresses (e.g. a desktop shortcut to the journal) ----------
 
 // Tabs that have their own address: http://localhost:8000/#diario opens the journal,
-// #habitos the weekly grid, #resumen the summary, #historial the history table
-const TAB_ADDRESSES = { habits: "habitos", overview: "resumen", journal: "diario", history: "historial" };
+// #habitos the weekly grid, #resumen the summary, #historial the history table,
+// #kim Kim's Game, #stroop the Stroop Test, #nback the N-Back Test
+const TAB_ADDRESSES = {
+  habits: "habitos", overview: "resumen", journal: "diario", history: "historial",
+  kims: "kim", stroop: "stroop", nback: "nback",
+};
 
 // The tab named in the address, or null
 function getTabFromAddress() {
@@ -144,6 +154,8 @@ function renderNav() {
   }
 }
 
+// ---------- Topbar (date, day count) ----------
+
 function renderTopbar() {
   topbarDate.textContent = new Date().toLocaleDateString("es-GT", {
     weekday: "long",
@@ -159,7 +171,6 @@ function renderTopbar() {
 // ---------- Content area ----------
 
 function renderContent() {
-  const today = state.data.today;
   content.style.removeProperty("--section"); // a section view sets it again
 
   if (state.currentTab === "today") {
@@ -186,10 +197,22 @@ function renderContent() {
     renderHistoryView(content, state.data);
     return;
   }
+  if (state.currentTab === "kims") {
+    renderKimsGameView(content, state.data, actions, openTab);
+    return;
+  }
+  if (state.currentTab === "stroop") {
+    renderStroopView(content, state.data, actions, openTab);
+    return;
+  }
+  if (state.currentTab === "nback") {
+    renderNbackView(content, state.data, actions, openTab);
+    return;
+  }
 
   const section = state.data.sections.find((s) => s.id === state.currentTab);
   if (section) {
-    renderSectionView(content, section, today, actions);
+    renderSectionView(content, section, state.data, actions);
   } else {
     // The section no longer exists: go back to "Hoy"
     state.currentTab = "today";
@@ -232,6 +255,7 @@ if (startNewDayIfNeeded(state.data)) {
 }
 openTabFromAddress();
 render();
+mountTimer(timerContainer); // Pomodoro in the top bar: drawn once, it updates itself
 
 // The address changed while the app is open (e.g. a shortcut opened again)
 window.addEventListener("hashchange", () => {

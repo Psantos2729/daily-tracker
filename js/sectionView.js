@@ -7,12 +7,14 @@ import {
 } from "./components.js";
 import { getSectionColor, createIcon } from "./icons.js";
 import { createTasksPanel } from "./tasksView.js";
+import { isGameActivity, createActivityGameRow } from "./games.js";
 
 // container: element where the view is drawn
 // section:   the section object from data.sections
-// today:     data.today ({ date, done, values })
-// actions:   { save, render, flash, openEditor } provided by app.js
-export function renderSectionView(container, section, today, actions) {
+// data:      all the data (today's points and values, and the brain games' progress)
+// actions:   { save, render, flash, openEditor, openTab } provided by app.js
+export function renderSectionView(container, section, data, actions) {
+  const today = data.today;
   container.innerHTML = "";
   container.style.setProperty("--section", getSectionColor(section)); // color for checks and lane
 
@@ -79,8 +81,15 @@ export function renderSectionView(container, section, today, actions) {
     const list = document.createElement("ul");
     list.className = "rows rows-detail";
     for (const activity of section.activities) {
+      // A brain game is played on its own screen: the row opens it
+      if (isGameActivity(activity)) {
+        list.appendChild(createActivityGameRow(activity, data, actions.openTab));
+        continue;
+      }
       const control = createActivityControl(activity, today, actions);
-      list.appendChild(createActivityItem(activity, today, control, isActivityFull(activity, today), actions));
+      const item = createActivityItem(activity, today, control, isActivityFull(activity, today), actions);
+      appendLinkField(item, activity, actions);
+      list.appendChild(item);
     }
     panel.appendChild(list);
     container.appendChild(panel);
@@ -276,6 +285,64 @@ function createFieldInput(activity, field, store, actions) {
 
   wrapper.append(caption, input);
   return wrapper;
+}
+
+// "Link" box of an activity, next to its fields. The link belongs to the activity
+// (activity.link), so it stays every day; "Abrir" opens it in a new tab.
+function appendLinkField(item, activity, actions) {
+  let fieldsRow = item.querySelector(".fields");
+  if (!fieldsRow) {
+    fieldsRow = document.createElement("div");
+    fieldsRow.className = "fields";
+    item.appendChild(fieldsRow);
+  }
+
+  const wrapper = document.createElement("div");
+  wrapper.className = "field";
+
+  const input = document.createElement("input");
+  input.type = "url";
+  input.className = "field-input is-text";
+  input.placeholder = "https://…";
+  input.value = activity.link || "";
+  input.setAttribute("aria-label", `Link de ${activity.name}`);
+
+  const caption = document.createElement("label");
+  caption.className = "field-label";
+  caption.textContent = "Link";
+  input.id = `link-${activity.id}`;
+  caption.htmlFor = input.id;
+
+  const open = document.createElement("a");
+  open.className = "resource-link activity-link";
+  open.target = "_blank";           // new tab
+  open.rel = "noopener noreferrer"; // the new page can't control this one
+  open.append("Abrir", createIcon("external", 14));
+
+  // Only a safe http/https link gets "Abrir"; anything else turns the input red
+  const update = () => {
+    const url = getSafeUrl(input.value);
+    open.hidden = url === null;
+    if (url !== null) {
+      open.href = url;
+    }
+    input.classList.toggle("is-invalid", input.value.trim() !== "" && url === null);
+  };
+  update();
+
+  // Save on every keystroke, but don't redraw (that would lose the cursor)
+  input.addEventListener("input", () => {
+    activity.link = input.value.trim();
+    update();
+    actions.save();
+  });
+
+  const line = document.createElement("div");
+  line.className = "link-line";
+  line.append(input, open);
+
+  wrapper.append(caption, line);
+  fieldsRow.appendChild(wrapper);
 }
 
 // Stores the value in store.values; empty values are removed

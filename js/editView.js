@@ -2,7 +2,7 @@
 
 import {
   makeSection, makeActivity, makeField, makeLink, makeRoutine, EXERCISE_FIELDS,
-  exportDataText, parseImportedData, getTodayString,
+  exportDataText, parseImportedData, getTodayString, createDefaultData,
 } from "./storage.js";
 import { SECTION_ICONS, SECTION_COLORS, getSectionColor, createIcon } from "./icons.js";
 import {
@@ -176,9 +176,21 @@ function createBackupPanel(data, actions) {
   importButton.append(createIcon("upload", 16), "Importar datos");
   importButton.addEventListener("click", () => fileInput.click());
 
+  // Replaces everything with the 60-day plan. The current data is kept in
+  // "dailyTracker_backup_before_import" (replaceAllData does it).
+  const loadPlanButton = document.createElement("button");
+  loadPlanButton.type = "button";
+  loadPlanButton.className = "button-secondary backup-button";
+  loadPlanButton.append(createIcon("sparkles", 16), "Cargar Plan 60 Días");
+  loadPlanButton.addEventListener("click", () => {
+    if (confirm("Esto reemplazará todos tus datos con el plan de 60 días.\n\n¿Estás seguro?")) {
+      actions.importData(createDefaultData());
+    }
+  });
+
   const buttons = document.createElement("div");
   buttons.className = "backup-buttons";
-  buttons.append(exportButton, importButton, fileInput);
+  buttons.append(exportButton, importButton, loadPlanButton, fileInput);
 
   panel.append(title, note, buttons);
   return panel;

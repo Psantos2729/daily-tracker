@@ -5,7 +5,7 @@
 //
 // When you ADD, RENAME or DELETE a file of the app, update FILES and raise CACHE_VERSION.
 
-const CACHE_VERSION = 1;
+const CACHE_VERSION = 5;
 const CACHE_NAME = `daily-tracker-v${CACHE_VERSION}`;
 
 const FILES = [
@@ -22,12 +22,18 @@ const FILES = [
   "js/components.js",
   "js/dayReset.js",
   "js/editView.js",
+  "js/gameShared.js",
+  "js/games.js",
   "js/habitsView.js",
   "js/historyView.js",
   "js/icons.js",
   "js/journalView.js",
+  "js/kimsGameView.js",
+  "js/nbackView.js",
   "js/overviewView.js",
+  "js/pomodoroTimer.js",
   "js/sectionView.js",
+  "js/stroopView.js",
   "js/storage.js",
   "js/tasksView.js",
   "js/todayView.js",
