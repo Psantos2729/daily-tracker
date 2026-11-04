@@ -88,22 +88,11 @@ const MIGRATIONS = {
     // Simply mark the upgrade; createDefaultData() will be loaded fresh next time
     // (Paolo chose to replace all data with the plan)
   },
-  // v9 -> v10 (plan 60 días, part 2): the step above changed nothing, so data saved
-  // before the plan still has the old sections. Load the plan's sections once (data
-  // without data.plan). History and journal stay: they store names, not ids.
-  // The old data is kept in "dailyTracker_backup_v8" or "_v9" by migrateData().
-  9: (data) => {
-    if (data.plan) {
-      return;
-    }
-    const planData = createDefaultData();
-    data.sections = planData.sections;
-    data.plan = planData.plan;
-    // Today's checks pointed at the old activity ids
-    data.today.points = {};
-    data.today.values = {};
-    data.today.workouts = {};
-  },
+  // v9 -> v10 (plan 60 días, part 2): this used to replace the sections with Paolo's
+  // 60-day plan. Since 2026-11-04 the plan is no longer in the code (the app is public and
+  // starts almost empty; Paolo's plan lives in his exported JSON), so old data keeps its
+  // own sections and nothing changes here.
+  9: () => {},
   // v10 -> v11 (roadmap step 9): the "Cognición" section with Kim's Game, and the
   // saved progress of the brain games (level and sessions)
   10: (data) => {
@@ -332,161 +321,14 @@ export function makeSection(name, icon, color, activities = [], type = "normal")
   return section;
 }
 
-// Data used the very first time the app is opened (or after loading the 60-day plan)
+// Data used the very first time the app is opened: almost empty, so anyone can add their
+// own sections. It only brings what is hard to build by hand: the "Cognición" section with
+// the brain games, and an empty "SAT Prep" for its "Conceptos y trucos". The Zona
+// Matemática is always there (data.math). Paolo's own sections live in his exported JSON.
 export function createDefaultData() {
-  const sections = [
-    // Basketball
-    makeSection("Basketball", "ball", "orange", [
-      makeActivity("Entrenar drible", [["Minutos", "number"]]),
-      makeActivity("Entrenar tiro", [["Minutos", "number"]]),
-    ]),
-
-    // Religión
-    makeSection("Religión", "cross", "gold", [
-      makeActivity("Leer la biblia", [["Minutos", "number"], ["Pasaje", "text"]]),
-      makeActivity("Grabar videos (Dios)", [["Minutos", "number"], ["Tema", "text"]]),
-    ]),
-
-    // Programación
-    makeSection("Programación", "code", "teal", [
-      makeActivity("Ejercicios LeetCode", [["Minutos", "number"], ["Dificultad", "text"], ["Tema", "text"]]),
-      makeActivity("Preparar labs/exámenes", [["Minutos", "number"], ["Tema", "text"]]),
-      makeActivity("Codear proyecto personal", [["Minutos", "number"], ["Avance", "text"]]),
-      makeActivity("Curso online", [["Minutos", "number"], ["Lección", "text"]]),
-    ]),
-
-    // Batería
-    makeSection("Batería", "music", "purple", [
-      makeActivity("Tocar Mr Brightside", [["Minutos", "number"], ["Progreso", "text"]]),
-    ]),
-
-    // Correr
-    makeSection("Correr", "stopwatch", "green", [
-      makeActivity("Correr 5km seguido", [["Km", "number"], ["Minutos", "number"], ["Ritmo", "text"]]),
-    ]),
-
-    // Negocio 3D
-    makeSection("Negocio 3D", "briefcase", "gray", [
-      makeActivity("Llamadas para conseguir clientes", [["Cantidad", "number"], ["Resultados", "text"]]),
-    ]),
-
-    // Matemática
-    makeSection("Matemática", "calculator", "blue", [
-      makeActivity("Libros de olimpiadas", [["Minutos", "number"], ["Capítulo", "text"]]),
-      makeActivity("Problemas de olimpiadas", [["Cantidad", "number"], ["Dificultad", "text"]]),
-      makeActivity("Agilidad mental", [["Minutos", "number"], ["Tipo", "text"]]),
-    ]),
-
-    // SAT Prep
-    makeSection("SAT Prep", "book", "blue", [
-      makeActivity("SAT: Math", [["Correctas", "number"], ["Totales", "number"]]),
-      makeActivity("SAT: Writing", [["Correctas", "number"], ["Totales", "number"]]),
-      makeActivity("Mock tests", [["Puntaje (400-1600)", "number"], ["Sección", "text"]]),
-    ]),
-
-    // Universidades
-    makeSection("Universidades", "graduation", "indigo", [
-      makeActivity("Escribir lista de opciones", [["Cantidad", "number"]]),
-      makeActivity("Ayudar con proyecto/ensayo", [["Minutos", "number"], ["Universidad", "text"]]),
-    ]),
-
-    // Caridad
-    makeSection("Caridad", "heart", "rose", [
-      makeActivity("Conseguir lugar para horas", [["Lugar", "text"], ["Horas", "number"]]),
-      makeActivity("Voluntariado", [["Horas", "number"], ["Tipo", "text"]]),
-    ]),
-
-    // Mindset
-    makeSection("Mindset", "brain", "lime", [
-      makeActivity("Leer 48 Leyes del Poder", [["Minutos", "number"], ["Ley #", "number"]]),
-      makeActivity("Leer personas", [["Observación", "text"]]),
-      makeActivity("Aprender Time Management", [["Minutos", "number"], ["Método", "text"]]),
-    ]),
-
-    // Gym (expandido)
-    makeSection("Gym", "dumbbell", "red", [
-      makeActivity("Asistir al gym", [["Minutos", "number"], ["Rutina", "text"]]),
-      makeActivity("Mantener dieta", [["Calorías aprox", "number"], ["Macros", "text"]]),
-      makeActivity("Tomar creatina", [["Dosis (g)", "number"]]),
-      makeActivity("Pliométricos", [["Minutos", "number"], ["Ejercicios", "text"]]),
-      makeActivity("Mejorar pull-ups", [["Reps", "number"], ["Series", "number"]]),
-      makeActivity("Mejorar handstand", [["Segundos", "number"], ["Tipo", "text"]]),
-      makeActivity("Trabajar abs", [["Minutos", "number"], ["Ejercicios", "text"]]),
-    ]),
-
-    // Claude/Tech
-    makeSection("Claude/Tech", "sparkles", "cyan", [
-      makeActivity("Mejorar compu (programas, GitHub)", [["Minutos", "number"], ["Qué", "text"]]),
-      makeActivity("Mejorar Claude (skills, conectores)", [["Minutos", "number"], ["Qué", "text"]]),
-    ]),
-
-    // Certificados
-    makeSection("Certificados", "award", "gold", [
-      makeActivity("Buscar y conseguir certificados", [["Certificado", "text"], ["Plataforma", "text"]]),
-    ]),
-
-    // Metacognición
-    makeSection("Metacognición", "lightbulb", "yellow", [
-      makeActivity("Aprender método Leitner", [["Minutos", "number"]]),
-      makeActivity("Mejorar memoria", [["Minutos", "number"], ["Técnica", "text"]]),
-    ]),
-
-    // Soft Skills
-    makeSection("Soft Skills", "users", "orange", [
-      makeActivity("Ser más carismático (hablar con gente)", [["Conversaciones", "number"], ["Notas", "text"]]),
-    ]),
-
-    // Debate
-    makeSection("Debate", "message-circle", "blue", [
-      makeActivity("Conseguir compañero de debate", [["Status", "text"]]),
-      makeActivity("Trabajar debate con compañero", [["Minutos", "number"], ["Tema", "text"]]),
-    ]),
-
-    // Física
-    makeSection("Física", "atom", "teal", [
-      makeActivity("Problemas de física", [["Cantidad", "number"], ["Tema", "text"]]),
-      makeActivity("Proyecto de programación (física)", [["Minutos", "number"], ["Avance", "text"]]),
-    ]),
-
-    // Alter Ego
-    makeSection("Alter Ego", "mask", "purple", [
-      makeActivity("Usar alter ego para presión", [["Minutos", "number"], ["Contexto", "text"]]),
-    ]),
-
-    // Hackathones
-    makeSection("Hackathones", "code", "teal", [
-      makeActivity("Buscar hackathones", [["Cantidad encontradas", "number"]]),
-      makeActivity("Participar en hackathones", [["Minutos", "number"], ["Hackathon", "text"]]),
-    ]),
-
-    // Micro-Hábitos
-    makeSection("Micro-Hábitos", "star", "gray", [
-      makeActivity("Llamar diario", [["Persona", "text"]]),
-      makeActivity("Mantener espacios ordenados", [["Minutos", "number"]]),
-      makeActivity("Mejorar apariencia: rutina", [["Minutos", "number"]]),
-    ]),
-
-    // Cognición (paso 9)
-    createCognitionSection(),
-  ];
-
-  // Agregar links a Programación
-  const progSection = sections.find((s) => s.name === "Programación");
-  if (progSection) {
-    progSection.links = createCodingLinks();
-  }
-
-  // Agregar routinas a Gym
-  const gymSection = sections.find((s) => s.name === "Gym");
-  if (gymSection) {
-    gymSection.routines = createGymRoutines();
-  }
-
-  // SAT Prep shows "Conceptos y trucos" (the flag stays if the section is renamed)
-  const satSection = sections.find((s) => s.name === "SAT Prep");
-  if (satSection) {
-    satSection.conceptZone = "sat";
-  }
+  const satSection = makeSection("SAT Prep", "book", "blue", []);
+  satSection.conceptZone = "sat"; // shows "Conceptos y trucos" (stays if renamed)
+  const sections = [satSection, createCognitionSection()];
 
   return {
     version: DATA_VERSION,
@@ -504,16 +346,6 @@ export function createDefaultData() {
     cognitiveGames: createCognitiveGames(),
     math: createMathData(),
     sat: createSatData(),
-    // The 60-day plan shown on Hoy. milestones: the focus of each week (1 = first week)
-    plan: {
-      startDate: "2026-10-24",
-      endDate: "2026-12-22",
-      milestones: [
-        { week: 1, focus: "Setup de app, hábitos base" },
-        { week: 2, focus: "SAT diagnóstico, conseguir lugar caridad" },
-        { week: 3, focus: "Enviar lista universidades, LeetCode Medio" },
-      ],
-    },
   };
 }
 

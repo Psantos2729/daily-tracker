@@ -2,7 +2,7 @@
 
 import {
   makeSection, makeActivity, makeField, makeLink, makeRoutine, EXERCISE_FIELDS,
-  exportDataText, parseImportedData, getTodayString, createDefaultData,
+  exportDataText, parseImportedData, getTodayString,
 } from "./storage.js";
 import { SECTION_ICONS, SECTION_COLORS, getSectionColor, createIcon } from "./icons.js";
 import {
@@ -176,24 +176,9 @@ function createBackupPanel(data, actions) {
   importButton.append(createIcon("upload", 16), "Importar datos");
   importButton.addEventListener("click", () => fileInput.click());
 
-  // Replaces everything with the 60-day plan, except the "Zona Matemática". The current
-  // data is kept in "dailyTracker_backup_before_import" (replaceAllData does it).
-  const loadPlanButton = document.createElement("button");
-  loadPlanButton.type = "button";
-  loadPlanButton.className = "button-secondary backup-button";
-  loadPlanButton.append(createIcon("sparkles", 16), "Cargar Plan 60 Días");
-  loadPlanButton.addEventListener("click", () => {
-    if (confirm("Esto reemplazará todos tus datos con el plan de 60 días.\nLa Zona Matemática se conserva.\n\n¿Estás seguro?")) {
-      const planData = createDefaultData();
-      planData.math = data.math; // keep what was learned in the math zone...
-      planData.sat = data.sat; // ...and in SAT Prep's concepts
-      actions.importData(planData);
-    }
-  });
-
   const buttons = document.createElement("div");
   buttons.className = "backup-buttons";
-  buttons.append(exportButton, importButton, loadPlanButton, fileInput);
+  buttons.append(exportButton, importButton, fileInput);
 
   panel.append(title, note, buttons);
   return panel;

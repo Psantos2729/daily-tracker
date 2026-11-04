@@ -13,8 +13,6 @@ import { getTodayString, parseDate } from "./storage.js";
 import { getImproveNames } from "./habitsView.js";
 import { isGameActivity, createActivityGameRow } from "./games.js";
 
-const USER_NAME = "Paolo";
-
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour < 12) return "Buenos días";
@@ -152,7 +150,7 @@ export function renderTodayView(container, data, actions, openSection) {
 
   const title = document.createElement("h1");
   title.className = "page-title";
-  title.textContent = `${getGreeting()}, ${USER_NAME}`;
+  title.textContent = getGreeting(); // no name: the public app is for anyone
 
   const date = document.createElement("p");
   date.className = "page-sub";
