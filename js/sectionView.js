@@ -8,6 +8,7 @@ import {
 import { getSectionColor, createIcon } from "./icons.js";
 import { createTasksPanel } from "./tasksView.js";
 import { isGameActivity, createActivityGameRow } from "./games.js";
+import { createSatConceptsPanel } from "./satConcepts.js";
 
 // container: element where the view is drawn
 // section:   the section object from data.sections
@@ -98,6 +99,11 @@ export function renderSectionView(container, section, data, actions) {
   // "Tareas" also has a list of homework with due dates
   if (section.type === "tasks") {
     container.appendChild(createTasksPanel(section, actions));
+  }
+
+  // SAT Prep also has its "Conceptos y trucos"
+  if (section.conceptZone === "sat") {
+    container.appendChild(createSatConceptsPanel(data, actions));
   }
 }
 

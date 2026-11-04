@@ -11,6 +11,7 @@ import { renderEditView, setOpenSection } from "./editView.js";
 import { renderKimsGameView } from "./kimsGameView.js";
 import { renderStroopView } from "./stroopView.js";
 import { renderNbackView } from "./nbackView.js";
+import { renderMathView, openMathHome } from "./mathView.js";
 import { countDayItems, countDayDone, createSectionIcon } from "./components.js";
 import { startNewDayIfNeeded } from "./dayReset.js";
 import { mountTimer } from "./pomodoroTimer.js";
@@ -18,7 +19,7 @@ import { mountTimer } from "./pomodoroTimer.js";
 // Everything the app needs to remember while it is open
 const state = {
   data: loadData(),
-  currentTab: "today", // "today", "habits", "overview", "journal", "history", "settings", "kims", "stroop", "nback", or a section id
+  currentTab: "today", // "today", "habits", "overview", "journal", "history", "math", "settings", "kims", "stroop", "nback", or a section id
 };
 
 // Functions the views use to save changes and redraw the screen.
@@ -53,6 +54,10 @@ const timerContainer = document.getElementById("timer-container");
 const content = document.getElementById("content");
 
 function openTab(tabId) {
+  // The math zone always opens on its start screen (the 4 categories)
+  if (tabId === "math") {
+    openMathHome();
+  }
   state.currentTab = tabId;
   updateAddress();
   render();
@@ -63,9 +68,9 @@ function openTab(tabId) {
 
 // Tabs that have their own address: http://localhost:8000/#diario opens the journal,
 // #habitos the weekly grid, #resumen the summary, #historial the history table,
-// #kim Kim's Game, #stroop the Stroop Test, #nback the N-Back Test
+// #matematica the math zone, #kim Kim's Game, #stroop the Stroop Test, #nback the N-Back Test
 const TAB_ADDRESSES = {
-  habits: "habitos", overview: "resumen", journal: "diario", history: "historial",
+  habits: "habitos", overview: "resumen", journal: "diario", math: "matematica", history: "historial",
   kims: "kim", stroop: "stroop", nback: "nback",
 };
 
@@ -120,6 +125,7 @@ function renderNav() {
   sidebarNav.appendChild(createNavButton("habits", "Hábitos"));
   sidebarNav.appendChild(createNavButton("overview", "Resumen"));
   sidebarNav.appendChild(createNavButton("journal", "Diario"));
+  sidebarNav.appendChild(createNavButton("math", "Zona Matemática"));
   sidebarNav.appendChild(createNavButton("history", "Historial"));
 
   const groupLabel = document.createElement("p");
@@ -141,6 +147,7 @@ function renderNav() {
   mobileNav.appendChild(createNavButton("habits", "Hábitos"));
   mobileNav.appendChild(createNavButton("overview", "Resumen"));
   mobileNav.appendChild(createNavButton("journal", "Diario"));
+  mobileNav.appendChild(createNavButton("math", "Zona Matemática"));
   mobileNav.appendChild(createNavButton("history", "Historial"));
   for (const section of state.data.sections) {
     mobileNav.appendChild(createNavButton(section.id, section.name));
@@ -191,6 +198,10 @@ function renderContent() {
   }
   if (state.currentTab === "overview") {
     renderOverviewView(content, state.data, actions, openTab);
+    return;
+  }
+  if (state.currentTab === "math") {
+    renderMathView(content, state.data, actions);
     return;
   }
   if (state.currentTab === "history") {

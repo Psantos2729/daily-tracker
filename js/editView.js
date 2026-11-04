@@ -176,15 +176,18 @@ function createBackupPanel(data, actions) {
   importButton.append(createIcon("upload", 16), "Importar datos");
   importButton.addEventListener("click", () => fileInput.click());
 
-  // Replaces everything with the 60-day plan. The current data is kept in
-  // "dailyTracker_backup_before_import" (replaceAllData does it).
+  // Replaces everything with the 60-day plan, except the "Zona Matemática". The current
+  // data is kept in "dailyTracker_backup_before_import" (replaceAllData does it).
   const loadPlanButton = document.createElement("button");
   loadPlanButton.type = "button";
   loadPlanButton.className = "button-secondary backup-button";
   loadPlanButton.append(createIcon("sparkles", 16), "Cargar Plan 60 Días");
   loadPlanButton.addEventListener("click", () => {
-    if (confirm("Esto reemplazará todos tus datos con el plan de 60 días.\n\n¿Estás seguro?")) {
-      actions.importData(createDefaultData());
+    if (confirm("Esto reemplazará todos tus datos con el plan de 60 días.\nLa Zona Matemática se conserva.\n\n¿Estás seguro?")) {
+      const planData = createDefaultData();
+      planData.math = data.math; // keep what was learned in the math zone...
+      planData.sat = data.sat; // ...and in SAT Prep's concepts
+      actions.importData(planData);
     }
   });
 

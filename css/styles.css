@@ -38,6 +38,37 @@
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* MathLive's virtual keyboard (formulas.js), with the app's colors. Without these it
+     follows the phone's light/dark setting instead of the app's dark theme. */
+  --keyboard-background: var(--surface);
+  --keyboard-border: var(--line);
+  --keyboard-accent-color: var(--accent);
+  --keyboard-horizontal-rule: var(--line);
+  --keyboard-toolbar-text: var(--muted);
+  --keyboard-toolbar-background: transparent;
+  --keyboard-toolbar-background-hover: var(--raised);
+  --keyboard-toolbar-background-selected: var(--raised);
+  --keycap-background: var(--raised);
+  --keycap-background-hover: #2f2d2a;
+  --keycap-background-active: var(--control);
+  --keycap-background-pressed: var(--control);
+  --keycap-text: var(--text);
+  --keycap-text-hover: var(--text);
+  --keycap-text-active: var(--text);
+  --keycap-text-pressed: var(--text);
+  --keycap-border: transparent;
+  --keycap-border-bottom: transparent;
+  --keycap-secondary-background: #1f1e1c;
+  --keycap-secondary-background-hover: var(--raised);
+  --keycap-secondary-text: var(--muted);
+  --keycap-secondary-border: transparent;
+  --keycap-secondary-border-bottom: transparent;
+  --keycap-shift-text: var(--faint);
+  --keycap-shift-color: var(--faint);
+  --keycap-primary-background: var(--accent);
+  --keycap-primary-background-hover: var(--accent);
+  --keycap-primary-text: var(--accent-ink);
 }
 
 /* ----- Base ----- */
@@ -2765,5 +2796,353 @@ button.kim-cell:active {
 @media (prefers-reduced-motion: reduce) {
   .pomodoro-progress-fill {
     transition: none;
+  }
+}
+
+/* =========================================================
+   Zona Matemática (js/mathView.js)
+   ========================================================= */
+.math-icon {
+  color: var(--muted);
+}
+
+/* Start screen: one card per category, tinted with its color */
+.math-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--gap);
+}
+
+.math-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  border: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  transition: background-color 150ms ease, transform 160ms var(--ease-out);
+}
+
+.math-card:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .math-card:hover {
+    background: color-mix(in srgb, var(--section) 12%, var(--surface));
+  }
+}
+
+.math-card-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.math-card-arrow {
+  color: var(--section);
+}
+
+.math-card-counts {
+  color: var(--muted);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Category: "Zona Matemática ›" over the title */
+.math-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+
+.math-crumb-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 14px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .math-crumb-link:hover {
+    color: var(--text);
+  }
+}
+
+.math-crumb-separator {
+  color: var(--faint);
+}
+
+.math-tabs {
+  max-width: 480px;
+  margin: 0 0 var(--gap);
+}
+
+/* SAT Prep's "Conceptos y trucos": below the activities, Reading & Writing | Math under the title */
+.sat-concepts {
+  margin-top: var(--gap);
+}
+
+.sat-tabs {
+  max-width: 420px;
+}
+
+.math-empty {
+  margin-top: 10px;
+  color: var(--faint);
+}
+
+/* A list: "Conceptos 3" on the left, "Agregar" on the right */
+.math-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+}
+
+.math-add {
+  margin-left: auto;
+}
+
+/* A row: the name, the first line of its text and an arrow */
+.math-toggle {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.math-row-name {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.math-row-preview {
+  grid-row: 2;
+  overflow: hidden;
+  color: var(--faint);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.math-row-chevron {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  color: var(--faint);
+}
+
+/* The open item: one block per field, the line breaks kept */
+.math-details {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.math-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.math-block-text {
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* A formula \(…\) inside a text, drawn by MathLive (formulas.js): reads like part of the
+   sentence (no box, same color and size), and can't be focused or tapped by mistake */
+/* Wraps each formula: never wider than the row; a long one slides sideways inside it */
+.formula-scroll {
+  position: relative; /* MathLive positions a few hidden pieces: keep them inside */
+  display: inline-block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 6px; /* room for what hangs below (denominators, limits) */
+  vertical-align: middle;
+  scrollbar-width: thin;
+}
+
+.formula-read {
+  display: inline-block;
+  vertical-align: middle;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: 1.05em;
+  pointer-events: none;
+  white-space: normal;
+}
+
+/* MathLive leaves room for a cursor; reading needs none. Its box cuts off the bottom of
+   fractions, so the content may overflow it (.formula-scroll keeps it inside the row). */
+.formula-read::part(container),
+.formula-read::part(content) {
+  padding: 0;
+}
+
+.formula-read::part(content) {
+  overflow: visible;
+}
+
+/* "Σ Fórmula" below a long text box, and the panel it opens (formulas.js) */
+.formula-tools {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: -6px; /* closer to its box than to the next field */
+}
+
+.formula-button {
+  min-height: 32px;
+  background: var(--raised);
+}
+
+.formula-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 12px;
+  border-radius: var(--radius-inner);
+  background: var(--raised);
+}
+
+.formula-panel.is-entering {
+  animation: rise-in 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .formula-panel.is-entering {
+    animation: none;
+  }
+
+  /* MathLive slides its keyboard in and doesn't check this setting itself */
+  .ML__keyboard,
+  .ML__keyboard * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+.formula-edit {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 10px;
+  border: 1px solid var(--control);
+  border-radius: var(--radius-inner);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 20px;
+  --caret-color: var(--text);
+  --selection-background-color: rgba(74, 158, 255, 0.3);
+  --contains-highlight-background-color: rgba(255, 255, 255, 0.06);
+}
+
+.formula-edit:focus-within {
+  outline: 2px solid var(--section, var(--accent));
+  outline-offset: 1px;
+}
+
+.formula-panel-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.formula-read::part(virtual-keyboard-toggle),
+.formula-read::part(menu-toggle) {
+  display: none;
+}
+
+/* A theorem's picture: never wider than the panel, on the inner color while loading */
+.math-image {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  border-radius: var(--radius-inner);
+  background: var(--raised);
+}
+
+.math-details-footer,
+.math-form-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Form to add or edit: one field per line */
+.math-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.math-form .name-input {
+  flex: none;
+  width: 100%;
+}
+
+.math-textarea {
+  height: auto;
+  min-height: 84px;
+  padding: 10px 12px;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.45;
+  resize: none;
+  overflow: hidden;
+}
+
+.math-form-footer {
+  justify-content: flex-end;
+}
+
+.math-save {
+  background: var(--section);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.math-details.is-entering,
+.math-form.is-entering {
+  animation: rise-in 240ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .math-details.is-entering,
+  .math-form.is-entering {
+    animation: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .math-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

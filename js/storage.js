@@ -123,10 +123,26 @@ const MIGRATIONS = {
   12: (data) => {
     addGameToCognition(data, "N-Back Test", "nback", "nbackTest");
   },
+  // v13 -> v14 (math zone, step M0): an empty "Zona Matemática"
+  13: (data) => {
+    if (!data.math) {
+      data.math = createMathData();
+    }
+  },
+  // v14 -> v15: SAT Prep gets its own "Conceptos y trucos" (see js/satConcepts.js)
+  14: (data) => {
+    if (!data.sat) {
+      data.sat = createSatData();
+    }
+    const satSection = data.sections.find((section) => section.name === "SAT Prep");
+    if (satSection) {
+      satSection.conceptZone = "sat";
+    }
+  },
 };
 
 // The newest version: the highest migration number + 1
-const DATA_VERSION = 13;
+const DATA_VERSION = 15;
 
 // For the migrations of steps 10 and 11: adds a game's activity to "Cognición" (the
 // section is created again if it was deleted) and its saved progress (dataKey)
@@ -273,6 +289,16 @@ function createCognitionSection() {
     makeGameActivity("Stroop Test", "stroop"),
     makeGameActivity("N-Back Test", "nback"),
   ]);
+}
+
+// The "Zona Matemática": what Paolo learns, saved by category (see js/mathView.js)
+function createMathData() {
+  return { theorems: [], concepts: [], problems: [] };
+}
+
+// SAT Prep's concepts and tricks (see js/satConcepts.js)
+function createSatData() {
+  return { concepts: [] };
 }
 
 // Level and past sessions of each brain game
@@ -456,6 +482,12 @@ export function createDefaultData() {
     gymSection.routines = createGymRoutines();
   }
 
+  // SAT Prep shows "Conceptos y trucos" (the flag stays if the section is renamed)
+  const satSection = sections.find((s) => s.name === "SAT Prep");
+  if (satSection) {
+    satSection.conceptZone = "sat";
+  }
+
   return {
     version: DATA_VERSION,
     sections: sections,
@@ -470,6 +502,8 @@ export function createDefaultData() {
     settings: { dailyGoal: null },
     weeks: {},
     cognitiveGames: createCognitiveGames(),
+    math: createMathData(),
+    sat: createSatData(),
     // The 60-day plan shown on Hoy. milestones: the focus of each week (1 = first week)
     plan: {
       startDate: "2026-10-24",

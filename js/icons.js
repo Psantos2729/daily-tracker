@@ -97,6 +97,7 @@ const UI_ICONS = {
   external: '<path d="M14 5h5v5M19 5l-8 8M17 14v5H5V7h5"/>', // "opens outside the app"
   download: '<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>', // export (save a file)
   upload: '<path d="M12 15V4M7 9l5-5 5 5M5 20h14"/>', // import (open a file)
+  sigma: '<path d="M17 5H7l5.5 7L7 19h10"/>', // write a math formula
 };
 
 // Section colors: key -> { label, hex }. Tuned to read well on the dark background.

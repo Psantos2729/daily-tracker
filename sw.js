@@ -5,7 +5,7 @@
 //
 // When you ADD, RENAME or DELETE a file of the app, update FILES and raise CACHE_VERSION.
 
-const CACHE_VERSION = 5;
+const CACHE_VERSION = 9;
 const CACHE_NAME = `daily-tracker-v${CACHE_VERSION}`;
 
 const FILES = [
@@ -22,21 +22,48 @@ const FILES = [
   "js/components.js",
   "js/dayReset.js",
   "js/editView.js",
+  "js/formulas.js",
   "js/gameShared.js",
   "js/games.js",
   "js/habitsView.js",
   "js/historyView.js",
   "js/icons.js",
+  "js/itemList.js",
   "js/journalView.js",
   "js/kimsGameView.js",
+  "js/mathView.js",
   "js/nbackView.js",
   "js/overviewView.js",
   "js/pomodoroTimer.js",
+  "js/satConcepts.js",
   "js/sectionView.js",
   "js/stroopView.js",
   "js/storage.js",
   "js/tasksView.js",
   "js/todayView.js",
+  // MathLive (formulas): every file, or cache.addAll fails
+  "js/vendor/mathlive/LICENSE.txt",
+  "js/vendor/mathlive/mathlive.min.mjs",
+  "js/vendor/mathlive/fonts/KaTeX_AMS-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Caligraphic-Bold.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Caligraphic-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Fraktur-Bold.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Fraktur-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Main-Bold.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Main-BoldItalic.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Main-Italic.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Main-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Math-BoldItalic.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Math-Italic.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_SansSerif-Bold.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_SansSerif-Italic.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_SansSerif-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Script-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Size1-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Size2-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Size3-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Size4-Regular.woff2",
+  "js/vendor/mathlive/fonts/KaTeX_Typewriter-Regular.woff2",
 ];
 
 // Installing: save every file
@@ -63,18 +90,25 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
+  // One saved copy per file: "styles.css?t=123" is kept as "styles.css". Otherwise an old
+  // copy saved with a "?…" could be the one used without internet.
+  const url = new URL(request.url);
+  url.search = "";
+  const key = url.href;
+
   event.respondWith(
     fetch(request)
       .then((response) => {
         if (response.ok) {
           const copy = response.clone(); // a response can only be read once
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, copy));
         }
         return response;
       })
       .catch(() =>
-        // No internet: answer with the saved copy (ignoring "?…" in the address)
-        caches.match(request, { ignoreSearch: true })
+        // No internet: answer with the saved copy.
+        // No saved copy either: a clean network error (respondWith can't take undefined).
+        caches.match(key).then((saved) => saved || Response.error())
       )
   );
 });
