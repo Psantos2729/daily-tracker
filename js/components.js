@@ -9,7 +9,8 @@ export function countDone(exercises, store) {
 }
 
 export function getPercent(done, total) {
-  return total === 0 ? 0 : Math.round((done / total) * 100);
+  // Never above 100: the extra points of a day (see dayScore.js) can pass the maximum
+  return total === 0 ? 0 : Math.min(100, Math.round((done / total) * 100));
 }
 
 // ---------- Points (each activity scores 0..maxPoints per day) ----------
@@ -112,22 +113,7 @@ export function getSectionPossible(section) {
   return getPossible(section.activities) + (hasWorkout(section) ? 1 : 0);
 }
 
-// The same for the whole day (all sections)
-export function countDayItems(sections) {
-  return sections.reduce((sum, section) => sum + countSectionItems(section), 0);
-}
-
-export function countDayDone(sections, today) {
-  return sections.reduce((sum, section) => sum + countSectionDone(section, today), 0);
-}
-
-export function getDayEarned(sections, today) {
-  return sections.reduce((sum, section) => sum + getSectionEarned(section, today), 0);
-}
-
-export function getDayPossible(sections) {
-  return sections.reduce((sum, section) => sum + getSectionPossible(section), 0);
-}
+// The same for the whole day is in dayScore.js
 
 // ---------- The lane ----------
 

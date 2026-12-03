@@ -4,9 +4,13 @@
 
 import { getTodayString, parseDate, addDays, getMondayOf } from "./storage.js";
 import {
-  getPercent, getPoints, setPoints, getMaxPoints, getDayEarned, getDayPossible, getDailyGoal,
+  getPercent, getPoints, setPoints, getMaxPoints, getDailyGoal,
   hasWorkout, isWorkoutDone, createSectionIcon,
 } from "./components.js";
+import {
+  findBasics, getLinkedBasic, getItemRole, getRecordItems, scoreItems, isBasicFilled,
+  getDayEarned, getDayPossible,
+} from "./dayScore.js";
 import { getSectionColor, createIcon } from "./icons.js";
 import { isGameActivity, getGameStats } from "./games.js";
 
@@ -16,6 +20,9 @@ const DAY_NAMES = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 // (so tapping a cell on the phone doesn't jump back to Monday). Only while the app is open.
 let viewedMonday = null;
 let tableScrollLeft = 0;
+
+// Extra sections opened in the table to see their activities (ids)
+const openExtras = new Set();
 
 // ---------- Reading a day ----------
 
@@ -82,6 +89,10 @@ export function getDayTotals(data, date) {
     return null;
   }
   const record = data.history[date];
+  if (record.basics) {
+    const score = scoreItems(getRecordItems(record));
+    return { earned: score.earned, possible: score.possible, goal: record.goal };
+  }
   const extra = getExtraPoints(record);
   const items = record.items || [];
   const earned = items.reduce((sum, item) => sum + getItemPoints(item), 0) + extra.earned;
@@ -104,11 +115,13 @@ function createEmptyRecord(data, date) {
       items.push({
         activityId: activity.id, name: activity.name, section: section.name,
         done: false, points: 0, maxPoints: getMaxPoints(activity), values: {},
+        ...getItemRole(data.sections, section, activity),
       });
     }
   }
-  const possible = items.reduce((sum, item) => sum + item.maxPoints, 0);
-  const record = { percent: 0, earned: 0, possible: possible, goal: getDailyGoal(data.settings, possible), items: items, workouts: [], tasks: [] };
+  const hasBasics = findBasics(data.sections) !== null;
+  const possible = hasBasics ? scoreItems(items).possible : items.reduce((sum, item) => sum + item.maxPoints, 0);
+  const record = { basics: hasBasics, percent: 0, earned: 0, possible: possible, goal: getDailyGoal(data.settings, possible), items: items, workouts: [], tasks: [] };
   data.history[date] = record;
   return record;
 }
@@ -123,18 +136,41 @@ export function cyclePastPoints(data, date, activity, section) {
   if (!item) {
     // The activity didn't exist that day yet: add it
     item = { activityId: activity.id, name: activity.name, section: section.name, done: false, points: 0, maxPoints: getMaxPoints(activity), values: {} };
+    if (record.basics) {
+      Object.assign(item, getItemRole(data.sections, section, activity));
+    }
     record.items.push(item);
   }
   const max = item.maxPoints || 1;
+  const wasFilled = isBasicFilled(getRecordItems(record), item.basicId);
   item.points = nextPoints(getItemPoints(item), max);
   item.maxPoints = max;
   item.done = item.points > 0;
+
+  if (record.basics) {
+    fillPastBasic(record, item.basicId, wasFilled);
+    const score = scoreItems(getRecordItems(record));
+    record.earned = score.earned;
+    record.possible = score.possible;
+    record.percent = getPercent(score.earned, score.possible);
+    return;
+  }
 
   record.earned = record.items.reduce((sum, i) => sum + getItemPoints(i), 0) + extra.earned;
   record.possible = record.items.reduce((sum, i) => sum + (i.maxPoints || 1), 0) + extra.possible;
   record.percent = getPercent(record.earned, record.possible);
   if (!record.goal) {
     record.goal = getDailyGoal(data.settings, record.possible);
+  }
+}
+
+// Same rule as today (fillLinkedBasics): the first extra done fills its basic, undoing the last empties it
+function fillPastBasic(record, basicId, wasFilled) {
+  const basic = basicId ? record.items.find((item) => item.activityId === basicId) : null;
+  const isFilled = isBasicFilled(getRecordItems(record), basicId);
+  if (basic && isFilled !== wasFilled) {
+    basic.points = isFilled ? basic.maxPoints : 0;
+    basic.done = isFilled;
   }
 }
 
@@ -217,6 +253,9 @@ export function renderHabitsView(container, data, actions) {
   const sub = document.createElement("p");
   sub.className = "page-sub";
   sub.textContent = "Toca una casilla para cambiar sus puntos. También puedes corregir días pasados.";
+  if (findBasics(data.sections)) {
+    sub.textContent += " Toca el nombre de un extra para ver sus actividades (✓ = completó un básico).";
+  }
   titleBlock.append(title, sub);
 
   const switcher = document.createElement("div");
@@ -305,11 +344,28 @@ function createTable(data, days, week, monday, actions) {
 
   // ----- One group of rows per section -----
   const tbody = document.createElement("tbody");
-  for (const section of data.sections) {
+  const basics = findBasics(data.sections);
+  // With basics: first the basics, like the sheet, then one row per extra section
+  const ordered = basics ? [basics, ...data.sections.filter((section) => section !== basics)] : data.sections;
+  for (const section of ordered) {
     if (section.activities.length === 0 && !hasWorkout(section)) {
       continue;
     }
     const color = getSectionColor(section);
+
+    if (basics && section !== basics) {
+      tbody.appendChild(createExtraRow(data, days, section, color, actions));
+      if (!openExtras.has(section.id)) {
+        continue;
+      }
+      if (hasWorkout(section)) {
+        tbody.appendChild(createWorkoutRow(data, days, section, color));
+      }
+      for (const activity of section.activities) {
+        tbody.appendChild(createActivityRow(data, days, section, activity, color, week, monday, actions));
+      }
+      continue;
+    }
 
     const groupRow = document.createElement("tr");
     groupRow.className = "habit-group";
@@ -344,6 +400,75 @@ function createTable(data, days, week, monday, actions) {
 
   table.append(thead, tbody, tfoot);
   return table;
+}
+
+// What an extra section gave on a day: "1" (bonus point), "✓" (it filled a basic), "0", or null
+function getExtraMark(data, date, section) {
+  const kind = getDayKind(data, date);
+  if (kind === "future" || kind === "missing") {
+    return null;
+  }
+  const isUnlinked = (activity) => getLinkedBasic(data.sections, section, activity) === null;
+  const isDone = (activity) => (getCell(data, date, activity) || { points: 0 }).points > 0;
+  const doneActivities = section.activities.filter(isDone);
+  const trained = hasWorkout(section) && getWorkoutCell(data, date, section) === 1;
+  if (doneActivities.some(isUnlinked) || (trained && isUnlinked(null))) {
+    return "1";
+  }
+  return doneActivities.length > 0 || trained ? "✓" : "0";
+}
+
+// An extra section as a single row. Its name opens its activities, to correct them
+function createExtraRow(data, days, section, color, actions) {
+  const isOpen = openExtras.has(section.id);
+  const row = document.createElement("tr");
+  row.className = "habit-extra";
+
+  const name = createRowName("");
+  const toggle = document.createElement("button");
+  toggle.type = "button";
+  toggle.className = "habit-extra-toggle";
+  toggle.setAttribute("aria-expanded", String(isOpen));
+  const text = document.createElement("span");
+  text.textContent = section.name;
+  toggle.append(createSectionIcon(section, 16), text);
+  toggle.addEventListener("click", () => {
+    if (isOpen) {
+      openExtras.delete(section.id);
+    } else {
+      openExtras.add(section.id);
+    }
+    actions.render();
+  });
+  name.appendChild(toggle);
+  const basic = getLinkedBasic(data.sections, section);
+  toggle.title = basic ? `Completa "${basic.name}"` : "1 punto extra";
+  row.appendChild(name);
+
+  let weekTotal = 0;
+  for (const date of days) {
+    const mark = getExtraMark(data, date, section);
+    const td = document.createElement("td");
+    td.className = "sheet-cell";
+    td.style.setProperty("--section", color);
+    if (date === getTodayString()) {
+      td.classList.add("is-today");
+    }
+    if (mark === null) {
+      td.textContent = getDayKind(data, date) === "future" ? "·" : "—";
+      td.classList.add("habit-muted");
+    } else {
+      td.textContent = mark;
+      td.style.setProperty("--tint", mark === "0" ? 0 : 1);
+      weekTotal += mark === "1" ? 1 : 0;
+    }
+    row.appendChild(td);
+  }
+  const total = document.createElement("td");
+  total.className = "sheet-num sheet-strong";
+  total.textContent = basic ? "" : String(weekTotal); // linked: its points are in the basic's row
+  row.append(total, document.createElement("td"));
+  return row;
 }
 
 function createRowName(text) {

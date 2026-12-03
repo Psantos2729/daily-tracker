@@ -7,6 +7,7 @@ import {
   getPercent, getSectionEarned, getSectionPossible, hasWorkout, getChosenRoutine, isWorkoutDone,
   createSectionIcon,
 } from "./components.js";
+import { findBasics } from "./dayScore.js";
 import { getSectionColor, createIcon } from "./icons.js";
 import { getValuesByLabel } from "./dayReset.js";
 import { getDayTotals } from "./habitsView.js";
@@ -80,6 +81,10 @@ export function getDayData(data, date) {
         }
       }
     }
+    const basics = findBasics(data.sections);
+    if (basics) {
+      countExtrasAsOne(day.sections, basics.name);
+    }
     return day;
   }
 
@@ -99,8 +104,21 @@ export function getDayData(data, date) {
       day.routines.push({ section: workout.section, routine: workout.routine });
     }
   }
+  if (record.basics) {
+    const basicItem = record.items.find((item) => item.isBasic);
+    countExtrasAsOne(day.sections, basicItem ? basicItem.section : null);
+  }
   day.tasksDone = (record.tasks || []).map((task) => task.name);
   return day;
+}
+
+// With basics, an extra section counts as one thing: 1 of 1 when anything in it was done
+function countExtrasAsOne(sections, basicsName) {
+  for (const [name, points] of Object.entries(sections)) {
+    if (name !== basicsName) {
+      sections[name] = { earned: points.earned > 0 ? 1 : 0, possible: 1 };
+    }
+  }
 }
 
 // ---------- A whole period ----------

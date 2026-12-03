@@ -3,9 +3,10 @@
 import { getTodayString, toDateString } from "./storage.js";
 import { getGamesHistoryRecord } from "./games.js";
 import {
-  getPercent, getPoints, getMaxPoints, getDayEarned, getDayPossible, getDailyGoal,
+  getPercent, getPoints, getMaxPoints, getDailyGoal,
   hasWorkout, getWorkout, getChosenRoutine,
 } from "./components.js";
+import { findBasics, getItemRole, getDayEarned, getDayPossible } from "./dayScore.js";
 
 // Field values by label, e.g. { "Km": 4.5, "Tipo": "suave" }
 // savedValues: { fieldId: value } as stored for one activity or exercise
@@ -34,6 +35,7 @@ function createDayRecord(data) {
         points: points,
         maxPoints: getMaxPoints(activity),
         values: getValuesByLabel(activity.fields, data.today.values[activity.id]),
+        ...getItemRole(data.sections, section, activity), // basic or extra
       });
     }
   }
@@ -48,7 +50,7 @@ function createDayRecord(data) {
     }
     const routine = getChosenRoutine(section, data.today);
     if (routine === null) {
-      workouts.push({ section: section.name, routine: null, exercises: [] });
+      workouts.push({ section: section.name, routine: null, exercises: [], ...getItemRole(data.sections, section) });
       continue;
     }
     const workout = getWorkout(data.today, section);
@@ -60,6 +62,7 @@ function createDayRecord(data) {
         done: workout.done[exercise.id] === true,
         values: getValuesByLabel(exercise.fields, workout.values[exercise.id]),
       })),
+      ...getItemRole(data.sections, section),
     });
   }
 
@@ -88,6 +91,7 @@ function createDayRecord(data) {
   const earned = getDayEarned(data.sections, data.today);
   const possible = getDayPossible(data.sections);
   return {
+    basics: findBasics(data.sections) !== null, // scored with basics + extras (dayScore.js)
     percent: getPercent(earned, possible),
     earned: earned,
     possible: possible,

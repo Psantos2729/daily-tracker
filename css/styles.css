@@ -527,6 +527,34 @@ p {
   margin-bottom: var(--gap);
 }
 
+/* ----- "Básicos" first and "Extras" below (dayScore.js) ----- */
+.basics-panel {
+  margin-bottom: 32px;
+}
+
+.basics-panel .rows {
+  columns: 2 320px;
+  column-gap: 40px;
+}
+
+.basics-panel .row {
+  break-inside: avoid;
+}
+
+.extras-head {
+  margin-bottom: 12px;
+}
+
+.extras-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.extras-note {
+  color: var(--muted);
+  font-size: 14px;
+}
+
 /* ----- Rows with a checkbox ----- */
 .rows {
   list-style: none;
@@ -1428,6 +1456,27 @@ p {
   font-weight: 400;
 }
 
+/* An extra section as one row; its name opens its activities */
+.habit-extra-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+}
+
+.habit-extra-toggle span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* Under a brain game's name: its level and best score of the week */
 .habit-game-line {
   display: block;
@@ -1685,6 +1734,17 @@ p {
 .editor-points-label {
   color: var(--faint);
   font-size: 13px;
+}
+
+/* "Completa: Correr / Bici / Basket…" is long: let the menu shrink on the phone */
+.editor-points .type-select {
+  flex: 0 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+.editor-points-label {
+  flex-shrink: 0;
 }
 
 /* ----- Editor: "Copia de seguridad" (export / import a .json file) ----- */

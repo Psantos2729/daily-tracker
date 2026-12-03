@@ -4,6 +4,7 @@ import {
   makeSection, makeActivity, makeField, makeLink, makeRoutine, EXERCISE_FIELDS,
   exportDataText, parseImportedData, getTodayString,
 } from "./storage.js";
+import { findBasics } from "./dayScore.js";
 import { SECTION_ICONS, SECTION_COLORS, getSectionColor, createIcon } from "./icons.js";
 import {
   createSectionIcon, getSafeUrl, getWorkout,
@@ -344,6 +345,13 @@ function createSectionEditor(section, index, data, actions) {
   }
   body.appendChild(colors);
 
+  // What this section counts for (only for extras, when there is a "Básicos" section)
+  const basics = section.isBasics ? null : findBasics(sections);
+  if (basics) {
+    body.appendChild(createLabel("Cuenta como"));
+    body.appendChild(createBasicPicker(section, basics, "Al hacer una", "1 punto extra", actions));
+  }
+
   // Resource links (GitHub, LeetCode…)
   if (!Array.isArray(section.links)) {
     section.links = [];
@@ -392,7 +400,7 @@ function createSectionEditor(section, index, data, actions) {
   activityList.className = "editor-activities";
   section.activities.forEach((activity, activityIndex) => {
     activityList.appendChild(
-      createActivityEditor(activity, activityIndex, section.activities, data.today, actions)
+      createActivityEditor(activity, activityIndex, section.activities, data.today, actions, "actividad", basics)
     );
   });
   body.appendChild(activityList);
@@ -569,7 +577,8 @@ function createRoutineEditor(routine, index, section, data, actions) {
 // list:  the array it belongs to (section.activities or routine.exercises)
 // store: where today's checks/values live (data.today, or today's workout for exercises)
 // noun:  "actividad" or "ejercicio", for the button labels and messages
-function createActivityEditor(activity, index, list, store, actions, noun = "actividad") {
+// basics: the "Básicos" section when this activity is an extra, or null
+function createActivityEditor(activity, index, list, store, actions, noun = "actividad", basics = null) {
   const item = document.createElement("li");
   item.className = "editor-activity";
 
@@ -613,6 +622,9 @@ function createActivityEditor(activity, index, list, store, actions, noun = "act
   if (noun === "actividad") {
     fieldList.appendChild(createMaxPointsEditor(activity, store, actions));
   }
+  if (basics) {
+    fieldList.appendChild(createBasicPicker(activity, basics, "Cuenta como", "Igual que su sección", actions));
+  }
   activity.fields.forEach((field, fieldIndex) => {
     fieldList.appendChild(createFieldEditor(field, fieldIndex, activity, store, actions));
   });
@@ -628,6 +640,33 @@ function createActivityEditor(activity, index, list, store, actions, noun = "act
   item.appendChild(fieldList);
 
   return item;
+}
+
+// Which basic an extra fills. target: a section or an activity (its basicId, "" = none)
+function createBasicPicker(target, basics, captionText, emptyText, actions) {
+  const row = document.createElement("label");
+  row.className = "editor-field editor-points";
+
+  const caption = document.createElement("span");
+  caption.className = "editor-points-label";
+  caption.textContent = captionText;
+
+  const select = document.createElement("select");
+  select.className = "type-select";
+  for (const [id, text] of [["", emptyText], ...basics.activities.map((basic) => [basic.id, `Completa: ${basic.name}`])]) {
+    const option = document.createElement("option");
+    option.value = id;
+    option.textContent = text;
+    option.selected = id === (target.basicId || "");
+    select.appendChild(option);
+  }
+  select.addEventListener("change", () => {
+    target.basicId = select.value;
+    actions.save();
+  });
+
+  row.append(caption, select);
+  return row;
 }
 
 // "Puntos máximos": 1 = a plain check, 2–5 = point buttons 0..N on "Hoy"

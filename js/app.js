@@ -12,7 +12,8 @@ import { renderKimsGameView } from "./kimsGameView.js";
 import { renderStroopView } from "./stroopView.js";
 import { renderNbackView } from "./nbackView.js";
 import { renderMathView, openMathHome } from "./mathView.js";
-import { countDayItems, countDayDone, createSectionIcon } from "./components.js";
+import { createSectionIcon } from "./components.js";
+import { countDayItems, countDayDone, fillLinkedBasics } from "./dayScore.js";
 import { startNewDayIfNeeded } from "./dayReset.js";
 import { mountTimer } from "./pomodoroTimer.js";
 
@@ -25,7 +26,10 @@ const state = {
 // Functions the views use to save changes and redraw the screen.
 // flash: what just happened (e.g. { checkedId }) so the next draw can animate it.
 const actions = {
-  save: () => saveData(state.data),
+  save: () => {
+    fillLinkedBasics(state.data); // an extra done today fills its basic
+    saveData(state.data);
+  },
   render: (flash) => render(flash),
   refreshNav: () => renderNav(), // redraw only the navigation (keeps the cursor in inputs)
   openTab: (tabId) => openTab(tabId),

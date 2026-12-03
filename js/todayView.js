@@ -3,9 +3,11 @@
 import {
   countDone, getPercent, createProgressStrip, createActivityControl, createSectionIcon, formatValues,
   hasWorkout, getWorkout, getChosenRoutine, isWorkoutDone, isActivityFull,
-  countSectionItems, countSectionDone, countDayItems, countDayDone,
-  getSectionEarned, getSectionPossible, getDayEarned, getDayPossible, getDailyGoal,
+  countSectionItems, countSectionDone, getSectionEarned, getSectionPossible, getDailyGoal,
 } from "./components.js";
+import {
+  findBasics, getScoredSections, countDayItems, countDayDone, getDayEarned, getDayPossible, getDayBonus,
+} from "./dayScore.js";
 import { getSectionColor, createIcon } from "./icons.js";
 import { getUrgentTasks, getTasksForToday, createTaskRow } from "./tasksView.js";
 import { setJournalDate, countWords, formatWords } from "./journalView.js";
@@ -67,6 +69,20 @@ function getFinding(sections, today, done, total, earned, possible) {
   }
   if (urgent > 0) {
     text += ` Tienes ${urgentText}.`;
+  }
+  return text;
+}
+
+// With basics, what matters is winning the day, not doing everything
+function getBasicsFinding(sections, earned, goal) {
+  const left = goal - earned;
+  let text = "Día ganado.";
+  if (left > 0) {
+    text = `Te ${left === 1 ? "falta 1 punto" : `faltan ${left} puntos`} para ganar el día (meta ${goal}).`;
+  }
+  const urgent = countUrgentTasks(sections);
+  if (urgent > 0) {
+    text += ` Tienes ${urgent === 1 ? "1 tarea" : `${urgent} tareas`} para hoy.`;
   }
   return text;
 }
@@ -137,7 +153,9 @@ export function renderTodayView(container, data, actions, openSection) {
   const earned = getDayEarned(sections, today);
   const possible = getDayPossible(sections);
   const percent = getPercent(earned, possible);
-  const isComplete = possible > 0 && earned === possible;
+  const isComplete = possible > 0 && earned >= possible; // extras can pass the maximum
+  const basics = findBasics(sections);
+  const bonus = getDayBonus(sections, today);
   // With every activity worth 1 point, points and activities are the same number
   const usesPoints = possible !== total;
 
@@ -184,22 +202,29 @@ export function renderTodayView(container, data, actions, openSection) {
   countText.textContent = usesPoints
     ? `${earned} de ${possible} puntos`
     : `${done} de ${total} actividades`;
+  if (bonus > 0) {
+    countText.textContent += ` · ${bonus} de extras`;
+  }
 
   figure.append(percentText, countText);
 
   const stripLabel = usesPoints ? `${earned} de ${possible} puntos` : `${done} de ${total} actividades hechas`;
-  const strip = createProgressStrip(sections, today, actions.flash, stripLabel);
+  const strip = createProgressStrip(getScoredSections(sections), today, actions.flash, stripLabel);
 
   const finding = document.createElement("p");
   finding.className = "day-finding";
-  finding.textContent = getFinding(sections, today, done, total, earned, possible);
+  const settings = data.settings || {};
+  const goal = getDailyGoal(settings, possible);
+  finding.textContent = basics && total > 0
+    ? getBasicsFinding(sections, earned, goal)
+    : getFinding(sections, today, done, total, earned, possible);
 
   dayPanel.append(figure, strip, finding);
 
-  // The goal line appears once points are in use or a goal was set (step 6)
-  const settings = data.settings || {};
-  if (total > 0 && (usesPoints || Number.isInteger(settings.dailyGoal))) {
-    dayPanel.appendChild(createGoalLine(earned, getDailyGoal(settings, possible)));
+  // The goal line appears once points are in use or a goal was set (step 6).
+  // With basics the text above already says it.
+  if (!basics && total > 0 && (usesPoints || Number.isInteger(settings.dailyGoal))) {
+    dayPanel.appendChild(createGoalLine(earned, goal));
   }
   // "Esta semana mejorar: Correr, Lectura bíblica" (marked in Hábitos)
   const improve = getImproveNames(data);
@@ -220,10 +245,32 @@ export function renderTodayView(container, data, actions, openSection) {
   columns.className = "section-columns";
 
   for (const section of sections) {
-    columns.appendChild(createSectionPanel(section, data, actions, openSection));
+    if (section !== basics) {
+      columns.appendChild(createSectionPanel(section, data, actions, openSection));
+    }
   }
 
-  container.append(head, dayPanel, columns);
+  container.append(head, dayPanel);
+  if (basics) {
+    // The basics go first, on their own; everything else is optional
+    const basicsPanel = createSectionPanel(basics, data, actions, openSection);
+    basicsPanel.classList.add("basics-panel");
+    container.append(basicsPanel, createExtrasHead());
+  }
+  container.appendChild(columns);
+}
+
+function createExtrasHead() {
+  const head = document.createElement("header");
+  head.className = "extras-head";
+  const title = document.createElement("h2");
+  title.className = "extras-title";
+  title.textContent = "Extras";
+  const note = document.createElement("p");
+  note.className = "extras-note";
+  note.textContent = "Opcionales. Con una cosa que hagas, la sección ya cuenta.";
+  head.append(title, note);
+  return head;
 }
 
 function createSectionPanel(section, data, actions, openSection) {
@@ -248,6 +295,11 @@ function createSectionPanel(section, data, actions, openSection) {
     count.classList.add("is-complete");
   }
   count.textContent = `${done}/${total}`;
+  // With basics, an extra section counts as one thing
+  if (findBasics(data.sections) && !section.isBasics) {
+    count.textContent = done > 0 ? "Hecha" : "";
+    count.classList.toggle("is-complete", done > 0);
+  }
 
   const open = document.createElement("button");
   open.type = "button";

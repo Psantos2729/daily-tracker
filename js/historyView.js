@@ -3,9 +3,10 @@
 
 import { getTodayString, parseDate } from "./storage.js";
 import {
-  getPercent, getPoints, getMaxPoints, getDayEarned, getDayPossible, countDone,
+  getPercent, getPoints, getMaxPoints, countDone,
   hasWorkout, getWorkout, getChosenRoutine,
 } from "./components.js";
+import { getDayEarned, getDayPossible } from "./dayScore.js";
 import { getSectionColor } from "./icons.js";
 import { getValuesByLabel } from "./dayReset.js";
 import { countWords } from "./journalView.js";

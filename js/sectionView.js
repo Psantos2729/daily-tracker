@@ -5,6 +5,7 @@ import {
   hasWorkout, getWorkout, getChosenRoutine, countSectionItems, countSectionDone,
   createActivityControl, isActivityFull, getSectionEarned, getSectionPossible,
 } from "./components.js";
+import { findBasics, getLinkedBasic } from "./dayScore.js";
 import { getSectionColor, createIcon } from "./icons.js";
 import { createTasksPanel } from "./tasksView.js";
 import { isGameActivity, createActivityGameRow } from "./games.js";
@@ -38,6 +39,13 @@ export function renderSectionView(container, section, data, actions) {
   sub.textContent = total === 0 ? "Sin actividades" : `${done} de ${total} hechas · ${percent}%`;
 
   titleBlock.append(title, sub);
+
+  // With basics, this section counts as one thing: say what it gives
+  if (total > 0 && findBasics(data.sections) && !section.isBasics) {
+    const basic = getLinkedBasic(data.sections, section);
+    const rule = basic ? `completa "${basic.name}"` : "vale 1 punto extra";
+    sub.textContent = `${done > 0 ? "Hecha" : "Sin hacer"} · Hacer al menos una ${rule}`;
+  }
 
   // Shortcut to edit this section's activities
   const edit = document.createElement("button");
